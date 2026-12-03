@@ -2,7 +2,7 @@ package main
 
 import "fmt"
 
-func maximo(numeros []int, ch chan int) {
+func calcularMaximo(numeros []int, canal chan int) {
 	mayor := numeros[0]
 
 	for _, numero := range numeros {
@@ -11,29 +11,29 @@ func maximo(numeros []int, ch chan int) {
 		}
 	}
 
-	ch <- mayor
+	canal <- mayor
 }
 
-func producto(numeros []int, ch chan int) {
-	total := 1
+func calcularProducto(numeros []int, canal chan int) {
+	res := 1
 
 	for _, numero := range numeros {
-		total = total * numero
+		res = res * numero
 	}
 
-	ch <- total
+	canal <- res
 }
 
-func pares(numeros []int, ch chan int) {
-	contador := 0
+func contarPares(numeros []int, canal chan int) {
+	pares := 0
 
 	for _, numero := range numeros {
 		if numero%2 == 0 {
-			contador = contador + 1
+			pares = pares + 1
 		}
 	}
 
-	ch <- contador
+	canal <- pares
 }
 
 func main() {
@@ -56,16 +56,20 @@ func main() {
 		numeros = append(numeros, numero)
 	}
 
-	ch1 := make(chan int)
-	ch2 := make(chan int)
-	ch3 := make(chan int)
+	canal1 := make(chan int)
+	canal2 := make(chan int)
+	canal3 := make(chan int)
 
-	go maximo(numeros, ch1)
-	go producto(numeros, ch2)
-	go pares(numeros, ch3)
+	go calcularMaximo(numeros, canal1)
+	go calcularProducto(numeros, canal2)
+	go contarPares(numeros, canal3)
+
+	maximo := <-canal1
+	producto := <-canal2
+	pares := <-canal3
 
 	fmt.Println("Lista de numeros:", numeros)
-	fmt.Println("Numero mayor:", <-ch1)
-	fmt.Println("Producto:", <-ch2)
-	fmt.Println("Cantidad de pares:", <-ch3)
+	fmt.Println("El numero mayor es:", maximo)
+	fmt.Println("El producto es:", producto)
+	fmt.Println("La cantidad de numeros pares es:", pares)
 }
